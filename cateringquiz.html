@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cateringquiz | Hamnkrogen &ndash; Falkenberg</title>
+<meta name="description" content="Svara på fyra enkla frågor och se ett prisspann på er catering direkt &mdash; sen tar Hamnkrogen hand om resten." />
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css?family=Cormorant+Garamond:400,500,600italic,600|Jost:400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .quiz-card{ background:var(--color-white); border:1px solid var(--color-cream-2); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:2.4rem; }
+  @media (max-width:640px){ .quiz-card{ padding:1.4rem } }
+
+  .qsteps{ display:flex; gap:8px; margin-bottom:2rem; flex-wrap:wrap }
+  .qsteps span{ font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--color-text-muted); padding:.5em 1em; border-radius:999px; border:1px solid var(--color-cream-2) }
+  .qsteps span.active{ color:var(--color-gold-dark); border-color:var(--color-gold); background:var(--color-cream) }
+  .qsteps span.done{ color:#3f8f3f; border-color:#bcd4bc }
+
+  .event-grid2{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px }
+  .event-pick{ cursor:pointer; text-align:left; font-family:var(--font-body); border:1px solid var(--color-cream-2); border-radius:var(--radius-lg); background:var(--color-cream); padding:1.4rem 1.3rem; transition:.18s ease }
+  .event-pick:hover{ border-color:var(--color-gold); transform:translateY(-3px); box-shadow:var(--shadow) }
+  .event-pick:focus-visible{ outline:2px solid var(--color-gold); outline-offset:2px }
+  .event-pick .ic{ font-size:1.7rem; display:block; margin-bottom:.6rem }
+  .event-pick b{ display:block; font-family:var(--font-heading); font-size:1.2rem; color:var(--color-ink); margin-bottom:.2rem }
+  .event-pick span{ color:var(--color-text-muted); font-size:.88rem }
+
+  .q-block{ border-bottom:1px dashed var(--color-cream-2); padding:1.5rem 0 }
+  .q-block:first-child{ padding-top:0 }
+  .q-block:last-of-type{ border-bottom:0 }
+  .q-num{ font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--color-gold-dark) }
+  .q-text{ font-family:var(--font-heading); font-size:1.25rem; margin:.4rem 0 1rem; color:var(--color-ink) }
+  .q-alts{ display:flex; flex-wrap:wrap; gap:.6rem }
+  .q-alt{ cursor:pointer; font-size:.88rem; color:var(--color-text-muted); background:var(--color-white); border:1px solid var(--color-cream-2); border-radius:999px; padding:.6em 1.1em; transition:.15s; font-family:var(--font-body) }
+  .q-alt:hover{ border-color:var(--color-gold) }
+  .q-alt:focus-visible{ outline:2px solid var(--color-gold); outline-offset:2px }
+  .q-alt.on{ border-color:var(--color-gold); background:var(--color-gold); color:#fff; font-weight:600 }
+
+  .gaster-val{ font-family:var(--font-heading); color:var(--color-gold-dark); font-size:1.15rem }
+  input[type=range]{ width:100%; accent-color:var(--color-gold); margin-top:.6rem }
+
+  .quiz-actions{ display:flex; justify-content:space-between; gap:12px; margin-top:1.8rem; flex-wrap:wrap }
+
+  .pris-box{ border:1px solid #bcd4bc; background:#eef6ee; border-radius:var(--radius-lg); padding:1.8rem; text-align:center; margin-bottom:1.4rem }
+  .pris-box .lbl{ font-size:.85rem; color:var(--color-text-muted); margin-bottom:.4rem }
+  .pris-box .val{ font-family:var(--font-heading); font-size:clamp(1.9rem,5vw,2.7rem); color:var(--color-ink) }
+  .pris-box .sub{ font-size:.82rem; color:var(--color-text-muted); margin-top:.5rem }
+
+  .kontakt-box{ border:1px solid var(--color-gold); background:var(--color-cream); border-radius:var(--radius-lg); padding:1.7rem; margin-bottom:1.4rem }
+  .kontakt-box h3{ color:var(--color-gold-dark); margin-bottom:.4rem; font-size:1.2rem }
+  .kontakt-box p{ margin:0; color:var(--color-text) }
+
+  .spec{ display:flex; flex-direction:column; gap:.55rem; font-size:.88rem }
+  .spec .row{ display:flex; justify-content:space-between; gap:1rem; color:var(--color-text-muted) }
+  .spec .row span:last-child{ color:var(--color-ink); font-weight:500 }
+  .spec .row.tot{ border-top:1px dashed var(--color-cream-2); padding-top:.7rem; margin-top:.2rem; font-weight:600 }
+  .spec .row.tot span:last-child{ color:#3f8f3f }
+
+  .svar-lista{ margin-top:1.3rem; padding-top:1rem; border-top:1px dashed var(--color-cream-2); display:flex; flex-direction:column; gap:.4rem; font-size:.85rem; color:var(--color-text-muted) }
+  .svar-lista span{ color:var(--color-ink) }
+
+  .lead-form{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:1.5rem }
+  .lead-form .full{ grid-column:1 / -1 }
+  @media (max-width:600px){ .lead-form{ grid-template-columns:1fr } }
+
+  .ok-box{ display:flex; align-items:flex-start; gap:.7rem; border:1px solid #bcd4bc; background:#eef6ee; border-radius:var(--radius-lg); padding:1.1rem 1.2rem; margin-top:1.2rem; font-size:.9rem; color:#2f5c2f }
+  .ok-box svg{ flex:0 0 auto; width:20px; height:20px; stroke:#3f8f3f; fill:none; stroke-width:2; margin-top:2px }
+
+  .fine{ font-size:.76rem; color:var(--color-text-muted); margin-top:1rem; line-height:1.6 }
+
+  .jamfor{ display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  @media (max-width:820px){ .jamfor{ grid-template-columns:1fr } }
+  .jf{ border:1px solid var(--color-cream-2); border-radius:var(--radius-lg); padding:1.7rem 1.5rem; background:var(--color-white) }
+  .jf.med{ border-color:#bcd4bc; background:#f4faf4 }
+  .jf-titel{ font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:1.2rem }
+  .jf.med .jf-titel{ color:#3f8f3f }
+  .tid-list{ list-style:none; margin:0; padding:0 }
+  .tid-list li{ display:grid; grid-template-columns:68px 1fr; gap:12px; padding-bottom:1rem; font-size:.88rem }
+  .tid-list b{ font-size:.75rem; color:var(--color-text-muted); text-align:right; font-weight:600 }
+  .tid-list span{ color:var(--color-text) }
+  .jf-slut{ margin-top:.7rem; padding-top:.9rem; border-top:1px dashed var(--color-cream-2); font-weight:600 }
+  .jf-slut.forlorat{ color:#a5473f }
+  .jf-slut.vunnet{ color:#3f8f3f }
+
+  .kalk{ display:grid; grid-template-columns:1fr 340px; gap:26px; align-items:start }
+  @media (max-width:900px){ .kalk{ grid-template-columns:1fr } }
+  .kalk-panel{ border:1px solid var(--color-cream-2); border-radius:var(--radius-lg); background:var(--color-white); padding:1.8rem }
+  .kf{ padding:1rem 0; border-bottom:1px dashed var(--color-cream-2) }
+  .kf:first-child{ padding-top:0 }
+  .kf:last-child{ border-bottom:0; padding-bottom:0 }
+  .kf-top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; margin-bottom:.6rem }
+  .kf-top label{ font-size:.92rem; font-weight:500; color:var(--color-ink); text-transform:none; letter-spacing:0 }
+  .kf-val{ font-family:var(--font-heading); font-size:1.05rem; color:var(--color-gold-dark) }
+  .kf-alts{ display:flex; gap:.5rem; flex-wrap:wrap }
+  .kf-alt{ cursor:pointer; font-size:.84rem; color:var(--color-text-muted); background:var(--color-cream); border:1px solid var(--color-cream-2); border-radius:999px; padding:.5em 1em; transition:.15s; font-family:var(--font-body) }
+  .kf-alt:hover{ border-color:var(--color-gold) }
+  .kf-alt.on{ border-color:var(--color-gold); background:var(--color-gold); color:#fff; font-weight:600 }
+
+  .kalk-ut{ border:1px solid #bcd4bc; border-radius:var(--radius-lg); background:#f4faf4; padding:1.8rem; position:sticky; top:90px }
+  @media (max-width:900px){ .kalk-ut{ position:static } }
+  .ku-lbl{ font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--color-text-muted) }
+  .ku-stor{ font-family:var(--font-heading); font-size:clamp(1.8rem,4vw,2.4rem); color:var(--color-ink); margin:.3rem 0 .1rem }
+  .ku-sub{ font-size:.84rem; color:var(--color-text-muted) }
+  .ku-rader{ margin-top:1.3rem; padding-top:1.1rem; border-top:1px dashed var(--color-cream-2); display:flex; flex-direction:column; gap:.7rem }
+  .ku-rad{ display:flex; justify-content:space-between; gap:14px; font-size:.86rem }
+  .ku-rad span:first-child{ color:var(--color-text-muted) }
+  .ku-rad span:last-child{ color:var(--color-ink); font-weight:600 }
+  .ku-rad.plus span:last-child{ color:#3f8f3f }
+  .ku-netto{ margin-top:1.1rem; padding-top:1rem; border-top:1px solid var(--color-cream-2); display:flex; justify-content:space-between; align-items:baseline; gap:14px }
+  .ku-netto span:first-child{ font-weight:600; font-size:.92rem }
+  .ku-netto span:last-child{ font-family:var(--font-heading); font-size:1.3rem; color:#3f8f3f }
+
+  .features-cq{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px }
+  @media (max-width:900px){ .features-cq{ grid-template-columns:repeat(2,1fr) } }
+  @media (max-width:600px){ .features-cq{ grid-template-columns:1fr } }
+  .feature-cq{ border:1px solid var(--color-cream-2); border-radius:var(--radius-lg); background:var(--color-white); padding:1.7rem 1.5rem }
+  .feature-cq h3{ font-size:1.1rem; margin-bottom:.4rem }
+  .feature-cq p{ color:var(--color-text-muted); font-size:.9rem; margin:0 }
+
+  .hero-meta{ display:flex; gap:34px; justify-content:center; margin-top:2.2rem; flex-wrap:wrap }
+  .hero-meta .m{ display:flex; flex-direction:column; gap:2px }
+  .hero-meta .m b{ font-family:var(--font-heading); font-size:1.3rem; color:var(--color-white) }
+  .hero-meta .m span{ font-size:.76rem; color:#cfc9bb }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-name">Hamnkrogen</span>
+      <span class="brand-tag">Falkenberg</span>
+    </a>
+    <nav class="main-nav" id="main-nav">
+      <ul>
+        <li><a href="meny.html">Meny</a></li>
+        <li><a href="hander.html">Händer @ Hamnkrogen</a></li>
+        <li><a href="catering.html">Catering</a></li>
+        <li><a href="drive-thru.html">Drive Thru</a></li>
+        <li><a href="konferenser.html">Konferenser</a></li>
+        <li><a href="om-oss.html">Om oss</a></li>
+        <li><a href="https://www.hamngatan27.se" target="_blank" rel="noopener">Hotellet</a></li>
+      </ul>
+    </nav>
+    <div class="header-cta">
+      <a href="tel:034610303" class="btn btn-outline on-dark">0346-103 03</a>
+      <a href="https://book.easytable.com/book/?id=16a20&amp;lang=auto" target="_blank" rel="noopener" class="btn btn-primary">Boka bord</a>
+      <button class="nav-toggle" aria-label="Öppna meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero page-hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Cateringquiz</span>
+    <h1>Ert pris på catering &mdash; <em>innan</em> ni ens skickat mejlet.</h1>
+    <p class="lead">Svara på fyra enkla frågor om ert event så ser ni ett prisspann direkt på skärmen. Vi får hela underlaget samtidigt &mdash; och hör av oss samma dag.</p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn-primary" href="#quiz">Prova quizet</a>
+      <a class="btn btn-outline on-dark" href="#sa-funkar">Så funkar det</a>
+    </div>
+    <div class="hero-meta">
+      <div class="m"><b>4 eventtyper</b><span>kalas, bröllop, företag, minnesstund</span></div>
+      <div class="m"><b>Under 2 min</b><span>att svara på</span></div>
+      <div class="m"><b>Samma dag</b><span>hör vi av oss med besked</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="sa-funkar" class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Så funkar det</span>
+      <h2>Tre steg. Ni gör de två första.</h2>
+      <p>Inga krångliga fält, inga fritextsvar ni måste fundera över. Bara alternativ som är lätta att svara på.</p>
+    </div>
+    <div class="package-grid" style="margin-bottom:0">
+      <div class="event-card">
+        <span class="eyebrow" style="margin-bottom:.6em">Steg 01</span>
+        <h3>Ni väljer typ av event</h3>
+        <p style="color:var(--color-text-muted)">Kalas, bröllop, företagsevent eller minnesstund &mdash; vi anpassar frågorna efter tillfället.</p>
+      </div>
+      <div class="event-card">
+        <span class="eyebrow" style="margin-bottom:.6em">Steg 02</span>
+        <h3>Fyra enkla frågor</h3>
+        <p style="color:var(--color-text-muted)">Antal gäster, önskat paket, leverans och eventuella allergier. &rdquo;Vet ej&rdquo; finns alltid med.</p>
+      </div>
+      <div class="event-card">
+        <span class="eyebrow" style="margin-bottom:.6em">Steg 03</span>
+        <h3>Vi får hela underlaget</h3>
+        <p style="color:var(--color-text-muted)">Ni ser ert prisspann direkt. Vi får en tydlig sammanfattning &mdash; och hör av oss samma dag för att bekräfta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz" class="section section--cream">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Prova quizet</span>
+      <h2>Testa exakt det era gäster skulle se.</h2>
+      <p>Priserna nedan bygger på våra vanliga buffépaket. Är eventet större eller mer speciellt hör vi alltid av oss med en skräddarsydd offert.</p>
+    </div>
+
+    <div class="quiz-card">
+      <div class="qsteps">
+        <span class="active" data-s="1">1 &middot; Välj event</span>
+        <span data-s="2">2 &middot; Fyra frågor</span>
+        <span data-s="3">3 &middot; Ert pris</span>
+      </div>
+      <div id="steg1"></div>
+      <div id="steg2" hidden></div>
+      <div id="steg3" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="missa-aldrig" class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Missa aldrig en förfrågan</span>
+      <h2>Cateringmejl kommer sällan när ni sitter redo vid datorn.</h2>
+      <p>De kommer sent en fredagskväll eller mitt under lunchrusningen &mdash; och blir liggande. Inte för att ni inte vill ha jobbet, utan för att ni hinner inte.</p>
+    </div>
+    <div class="jamfor">
+      <div class="jf">
+        <div class="jf-titel">Så ser det ut idag</div>
+        <ul class="tid-list">
+          <li><b>21:40 fre</b><span>Sara mejlar tre restauranger om catering till sin 40-årsfest.</span></li>
+          <li><b>11:20 mån</b><span>Mejlet ligger kvar bland helgens bokningar &ndash; ingen hann svara.</span></li>
+          <li><b>13:05 mån</b><span>Sara har redan bokat en annan krog som svarade på lördagen.</span></li>
+        </ul>
+        <div class="jf-slut forlorat">Förlorat jobb &middot; 6 450 kr</div>
+      </div>
+      <div class="jf med">
+        <div class="jf-titel">Med cateringquizet på hemsidan</div>
+        <ul class="tid-list">
+          <li><b>21:40 fre</b><span>Sara hittar quizet och svarar på fyra frågor om festen.</span></li>
+          <li><b>21:42 fre</b><span>Hon ser 6 200&ndash;7 100 kr på skärmen och lämnar sina uppgifter.</span></li>
+          <li><b>21:42 fre</b><span>Ni får ett mejl med hela sammanfattningen och tre knappar: Acceptera, Neka eller Kontakta manuellt.</span></li>
+          <li><b>09:15 lör</b><span>Ni bekräftar med ett klick &ndash; Sara har redan svar innan hon vaknat.</span></li>
+        </ul>
+        <div class="jf-slut vunnet">Vunnet jobb &middot; 6 450 kr</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kalkyl" class="section section--cream">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Vad det kan innebära för er</span>
+      <h2>Räkna på er egen verksamhet.</h2>
+      <p>Skruva på siffrorna så de stämmer för Hamnkrogen. Allt räknas om direkt.</p>
+    </div>
+
+    <div class="kalk">
+      <div class="kalk-panel">
+        <div class="kf">
+          <div class="kf-top"><label for="k-antal">Cateringförfrågningar per månad</label>
+            <span class="kf-val" id="v-antal">12 st</span></div>
+          <input type="range" id="k-antal" min="3" max="30" step="1" value="12" />
+        </div>
+
+        <div class="kf">
+          <div class="kf-top"><label>Snittvärde per event</label>
+            <span class="kf-val" id="v-varde">6 500 kr</span></div>
+          <div class="kf-alts" id="k-varde">
+            <button type="button" class="kf-alt" data-v="3000">3 000 kr</button>
+            <button type="button" class="kf-alt on" data-v="6500">6 500 kr</button>
+            <button type="button" class="kf-alt" data-v="15000">15 000 kr</button>
+          </div>
+        </div>
+
+        <div class="kf">
+          <div class="kf-top"><label>Hur många tappar ni idag?</label>
+            <span class="kf-val" id="v-tapp">1 av 10</span></div>
+          <div class="kf-alts" id="k-tapp">
+            <button type="button" class="kf-alt" data-v="0.05">1 av 20</button>
+            <button type="button" class="kf-alt on" data-v="0.10">1 av 10</button>
+            <button type="button" class="kf-alt" data-v="0.20">1 av 5</button>
+          </div>
+          <div class="fine" style="margin-top:.8rem">Förfrågningar ni svarar på för sent, eller aldrig hinner svara på alls.</div>
+        </div>
+      </div>
+
+      <div class="kalk-ut">
+        <div class="ku-lbl">Värde per år</div>
+        <div class="ku-stor" id="ut-ar">&mdash;</div>
+        <div class="ku-sub" id="ut-manad">&mdash;</div>
+
+        <div class="ku-rader">
+          <div class="ku-rad"><span>Räddade event/mån</span><span id="ut-jobb">&mdash;</span></div>
+          <div class="ku-rad plus"><span>Vinst på dem (30 %)</span><span id="ut-jobbvarde">&mdash;</span></div>
+        </div>
+
+        <div class="ku-netto"><span>Netto per år</span><span id="ut-netto">&mdash;</span></div>
+        <div class="fine" style="margin-top:1rem">Vi räknar med att hälften av dagens tappade förfrågningar räddas när kunden får svar direkt, och 30 % vinst kvar på ordervärdet efter råvaror och personal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Funktioner</span>
+      <h2>Byggt för hur catering faktiskt prissätts.</h2>
+    </div>
+    <div class="features-cq">
+      <div class="feature-cq">
+        <h3>Rätt paket rekommenderas</h3>
+        <p>Vet kunden inte vilket buffépaket de vill ha rekommenderar quizet ett åt dem &mdash; aldrig ett tomt val.</p>
+      </div>
+      <div class="feature-cq">
+        <h3>Osäkerhet ger kontakt, inte fel pris</h3>
+        <p>Stora sällskap eller komplex specialkost föreslås alltid personlig kontakt istället för ett pris som ändå inte håller.</p>
+      </div>
+      <div class="feature-cq">
+        <h3>Prisspann, inte falsk exakthet</h3>
+        <p>Kunden får ett intervall som vidgas ju osäkrare underlaget är. Ärligt mot kunden, tryggt för er.</p>
+      </div>
+      <div class="feature-cq">
+        <h3>Hela underlaget följer med</h3>
+        <p>Ni ser varje svar kunden gav &mdash; inte bara slutsumman &mdash; innan ni ringer upp.</p>
+      </div>
+      <div class="feature-cq">
+        <h3>Ett klick att svara</h3>
+        <p>Notismejlet har tre knappar: Acceptera, Neka eller Kontakta manuellt. Rätt svar går automatiskt till kunden.</p>
+      </div>
+      <div class="feature-cq">
+        <h3>Era paket, era priser</h3>
+        <p>Kockens, Kallskänkans och Höst- &amp; vinterbuffén är redan inlagda &mdash; med era egna priser, inte branschsnitt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container" style="text-align:center">
+    <span class="eyebrow on-dark">Kom igång</span>
+    <h2 style="margin-top:.5rem">Låt inga cateringförfrågningar bli liggande.</h2>
+    <p style="max-width:52ch;margin:0 auto 2rem">Fyll i era uppgifter så hör vi av oss &mdash; annars når ni oss alltid direkt.</p>
+    <div class="btn-row" style="justify-content:center">
+      <a href="tel:034610303" class="btn btn-primary">Ring 0346-103 03</a>
+      <a href="mailto:info@hamnkrogenfalkenberg.se" class="btn btn-outline on-dark">Maila oss</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-name">Hamnkrogen &mdash; Falkenberg</span>
+        <p>mat &ndash; bar &ndash; möten<br>Mer än bara en lunchrestaurang, mitt i hamnen vid Ätran.</p>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/hamnkrogenfalkenberg/" target="_blank" rel="noopener" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M13 22v-9h3l1-4h-4V7c0-1 .5-2 2-2h2V1h-3c-3 0-5 2-5 5v3H6v4h3v9Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/hamnkrogen_falkenberg/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="tel:034610303">0346 &ndash; 103 03</a></li>
+          <li><a href="mailto:info@hamnkrogenfalkenberg.se">info@hamnkrogenfalkenberg.se</a></li>
+          <li>Hamngatan 39<br>311 32 Falkenberg</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Öppettider</h4>
+        <ul>
+          <li>Lunch mån&ndash;fre: 11.00&ndash;14.00</li>
+          <li>Helg à la carte: 12.00&ndash;15.00</li>
+          <li>Bar &amp; kvällsmeny: se aktuell meny</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Snabblänkar</h4>
+        <ul>
+          <li><a href="meny.html">Meny</a></li>
+          <li><a href="hander.html">Händer @ Hamnkrogen</a></li>
+          <li><a href="catering.html">Catering</a></li>
+          <li><a href="cateringquiz.html">Cateringquiz</a></li>
+          <li><a href="konferenser.html">Konferenser</a></li>
+          <li><a href="om-oss.html">Om oss</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Hamnkrogen &ndash; Falkenberg. Alla rättigheter förbehållna.</span>
+      <span>Denna webbplats använder cookies för att förbättra din upplevelse.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+/* ============ PRIS- OCH FRÅGEMOTOR ============ */
+var PRISMODELL = { leverans:400, personal:1150, rush:500, moms:12, minGaster:10 };
+
+var EVENT = [
+{ id:'kalas', namn:'Kalas &amp; fest', ikon:'🎉', kort:'Födelsedag, dop, examen, jubileum', rekommenderat:215, fragor:[
+  { id:'paket', text:'Vilket buffépaket passar er fest?', alt:[
+    {t:'Kockens – 175 kr/person', pris:175},
+    {t:'Kallskänkans – 215 kr/person', pris:215},
+    {t:'Höst- & vinterbuffé – 315 kr/person', pris:315},
+    {t:'Vet ej – rekommendera oss', pris:null, osaker:1}]},
+  { id:'leverans', text:'Hur vill ni ha maten?', alt:[
+    {t:'Vi hämtar själva', extra:0},
+    {t:'Ni levererar till oss', extra:400},
+    {t:'Personal dukar och serverar', extra:1150},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'tid', text:'Hur snart är festen?', alt:[
+    {t:'Inom en vecka', extra:500},
+    {t:'1–4 veckor', extra:0},
+    {t:'Mer än en månad bort', extra:0},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
+    {t:'Nej, inga särskilda behov', extra:0},
+    {t:'Ja, några gäster', extra:0},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Vet ej ännu', extra:0, osaker:1}]}
+]},
+{ id:'brollop', namn:'Bröllop', ikon:'💍', kort:'Bröllopsmiddag eller mingel', rekommenderat:315, fragor:[
+  { id:'paket', text:'Vilket buffépaket passar ert bröllop?', alt:[
+    {t:'Kockens – 175 kr/person', pris:175},
+    {t:'Kallskänkans – 215 kr/person', pris:215},
+    {t:'Höst- & vinterbuffé – 315 kr/person', pris:315},
+    {t:'Vet ej – rekommendera oss', pris:null, osaker:1}]},
+  { id:'leverans', text:'Hur vill ni ha maten till bröllopet?', alt:[
+    {t:'Vi hämtar själva', extra:0},
+    {t:'Levereras till lokalen', extra:400},
+    {t:'Personal dukar, serverar och plockar undan', extra:1150},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'tid', text:'Hur långt bort är bröllopet?', alt:[
+    {t:'Inom en vecka', extra:500},
+    {t:'1–4 veckor', extra:0},
+    {t:'Mer än en månad bort', extra:0},
+    {t:'Vet ej ännu, planerar tidigt', extra:0, osaker:1}]},
+  { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
+    {t:'Nej, inga särskilda behov', extra:0},
+    {t:'Ja, några gäster', extra:0},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Vet ej ännu', extra:0, osaker:1}]}
+]},
+{ id:'foretag', namn:'Företag &amp; konferens', ikon:'💼', kort:'Lunch, fika eller kickoff', rekommenderat:175, fragor:[
+  { id:'paket', text:'Vilket buffépaket passar eventet?', alt:[
+    {t:'Kockens – 175 kr/person', pris:175},
+    {t:'Kallskänkans – 215 kr/person', pris:215},
+    {t:'Höst- & vinterbuffé – 315 kr/person', pris:315},
+    {t:'Vet ej – rekommendera oss', pris:null, osaker:1}]},
+  { id:'leverans', text:'Hur vill ni ha maten på kontoret?', alt:[
+    {t:'Vi hämtar själva', extra:0},
+    {t:'Levereras till kontoret', extra:400},
+    {t:'Personal dukar och serverar', extra:1150},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'tid', text:'Hur snart är eventet?', alt:[
+    {t:'Inom en vecka', extra:500},
+    {t:'1–4 veckor', extra:0},
+    {t:'Mer än en månad bort', extra:0},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'dietar', text:'Allergier eller specialkost bland deltagarna?', alt:[
+    {t:'Nej, inga särskilda behov', extra:0},
+    {t:'Ja, några deltagare', extra:0},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Vet ej ännu', extra:0, osaker:1}]}
+]},
+{ id:'minnesstund', namn:'Minnesstund', ikon:'🕯️', kort:'Kondoleanser och minnesstund', rekommenderat:215, fragor:[
+  { id:'paket', text:'Vilket buffépaket vill ni ha?', alt:[
+    {t:'Kockens – 175 kr/person', pris:175},
+    {t:'Kallskänkans – 215 kr/person', pris:215},
+    {t:'Höst- & vinterbuffé – 315 kr/person', pris:315},
+    {t:'Vet ej – rekommendera oss', pris:null, osaker:1}]},
+  { id:'leverans', text:'Hur vill ni ha förtäringen?', alt:[
+    {t:'Vi hämtar själva', extra:0},
+    {t:'Levereras till lokalen', extra:400},
+    {t:'Personal dukar och serverar', extra:1150},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'tid', text:'Hur snart behöver ni det?', alt:[
+    {t:'Inom en vecka', extra:500},
+    {t:'1–4 veckor', extra:0},
+    {t:'Mer än en månad bort', extra:0},
+    {t:'Vet ej ännu', extra:0, osaker:1}]},
+  { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
+    {t:'Nej, inga särskilda behov', extra:0},
+    {t:'Ja, några gäster', extra:0},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Vet ej ännu', extra:0, osaker:1}]}
+]}
+];
+
+function beraknaPris(ev, valda, gaster){
+  var paket = valda.paket;
+  var prisPerPerson = (paket && paket.pris) ? paket.pris : ev.rekommenderat;
+  var mat = prisPerPerson * gaster;
+  var extra = 0, osakerhet = 0, kravKontakt = false;
+  ['paket','leverans','tid','dietar'].forEach(function(id){
+    var v = valda[id]; if(!v) return;
+    extra += (v.extra||0);
+    if(v.osaker) osakerhet++;
+    if(v.kontakt) kravKontakt = true;
+  });
+  var total = mat + extra;
+  var medMoms = total * (1 + PRISMODELL.moms/100);
+  var spann = Math.min(0.08 + osakerhet*0.05, 0.28);
+  var rund = function(n){ return Math.round(n/100)*100; };
+  kravKontakt = kravKontakt || gaster > 150 || osakerhet >= 3;
+
+  return {
+    prisPerPerson: prisPerPerson, mat: Math.round(mat), extra: Math.round(extra),
+    total: Math.round(medMoms), lag: rund(medMoms*(1-spann)), hog: rund(medMoms*(1+spann)),
+    osakerhet: osakerhet, kravKontakt: kravKontakt
+  };
+}
+
+/* ============ GRÄNSSNITT ============ */
+(function(){
+  var s1 = document.getElementById('steg1'),
+      s2 = document.getElementById('steg2'),
+      s3 = document.getElementById('steg3'),
+      pills = document.querySelectorAll('.qsteps span');
+  var aktivtEvent = null, valda = {}, gaster = 30;
+
+  function kr(n){ return Math.round(n).toLocaleString('sv-SE') + ' kr'; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function visaSteg(n){
+    s1.hidden = n!==1; s2.hidden = n!==2; s3.hidden = n!==3;
+    pills.forEach(function(p){
+      var v = +p.getAttribute('data-s');
+      p.classList.remove('active','done');
+      if(v < n) p.classList.add('done');
+      if(v === n) p.classList.add('active');
+    });
+    var card = document.querySelector('.quiz-card');
+    if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // --- Steg 1: eventval ---
+  s1.innerHTML = '<div class="event-grid2">' + EVENT.map(function(e,i){
+    return '<button type="button" class="event-pick" data-i="'+i+'">' +
+      '<span class="ic">'+e.ikon+'</span><b>'+e.namn+'</b><span>'+esc(e.kort)+'</span></button>';
+  }).join('') + '</div>';
+
+  s1.addEventListener('click', function(e){
+    var b = e.target.closest('.event-pick'); if(!b) return;
+    aktivtEvent = EVENT[+b.getAttribute('data-i')];
+    valda = {}; gaster = 30;
+    ritaFragor();
+    visaSteg(2);
+  });
+
+  // --- Steg 2: frågor ---
+  function ritaFragor(){
+    var ev = aktivtEvent;
+    s2.innerHTML =
+      '<div style="margin-bottom:1.4rem"><span class="eyebrow">'+ev.namn+'</span></div>' +
+      '<div class="q-block">' +
+        '<div class="q-num">Ungefär hur många gäster?</div>' +
+        '<div class="q-text"><span class="gaster-val" id="gaster-val">'+gaster+' gäster</span></div>' +
+        '<input type="range" id="gaster-range" min="10" max="200" step="5" value="'+gaster+'" />' +
+      '</div>' +
+      ev.fragor.map(function(f, fi){
+        return '<div class="q-block" data-f="'+f.id+'">' +
+          '<div class="q-num">Fråga '+(fi+1)+' av '+ev.fragor.length+'</div>' +
+          '<div class="q-text">'+esc(f.text)+'</div>' +
+          '<div class="q-alts">' + f.alt.map(function(a, ai){
+            return '<button type="button" class="q-alt" data-f="'+f.id+'" data-a="'+ai+'">'+esc(a.t)+'</button>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<div class="quiz-actions">' +
+        '<button type="button" class="btn btn-outline" id="tillbaka">&larr; Byt event</button>' +
+        '<button type="button" class="btn btn-primary" id="rakna" disabled>Visa pris</button>' +
+      '</div>';
+
+    document.getElementById('gaster-range').addEventListener('input', function(){
+      gaster = +this.value;
+      document.getElementById('gaster-val').textContent = gaster + ' gäster';
+    });
+
+    s2.querySelectorAll('.q-alt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var fid = btn.getAttribute('data-f');
+        s2.querySelectorAll('.q-alt[data-f="'+fid+'"]').forEach(function(b){ b.classList.remove('on'); });
+        btn.classList.add('on');
+        var fraga = ev.fragor.filter(function(f){ return f.id===fid; })[0];
+        valda[fid] = fraga.alt[+btn.getAttribute('data-a')];
+        document.getElementById('rakna').disabled = Object.keys(valda).length < ev.fragor.length;
+      });
+    });
+
+    document.getElementById('tillbaka').addEventListener('click', function(){ visaSteg(1); });
+    document.getElementById('rakna').addEventListener('click', function(){
+      ritaResultat(beraknaPris(ev, valda, gaster));
+      visaSteg(3);
+    });
+  }
+
+  // --- Steg 3: resultat ---
+  function ritaResultat(r){
+    var ev = aktivtEvent;
+    var svarHtml = '<div>Antal gäster <span>'+gaster+' st</span></div>' +
+      ev.fragor.map(function(f){
+        return '<div>'+esc(f.text)+' <span>'+esc(valda[f.id].t)+'</span></div>';
+      }).join('');
+
+    var topp;
+    if(r.kravKontakt){
+      topp = '<div class="kontakt-box"><h3>Vi hör av oss med en skräddarsydd offert</h3>' +
+        '<p>Utifrån era svar vill vi ta en snabb kontakt innan vi lämnar pris &mdash; så att offerten faktiskt stämmer. ' +
+        'Lämna era uppgifter så återkommer vi samma dag.</p></div>';
+    } else {
+      topp = '<div class="pris-box">' +
+        '<div class="lbl">Uppskattat pris för '+gaster+' gäster</div>' +
+        '<div class="val">'+kr(r.lag)+' &ndash; '+kr(r.hog)+'</div>' +
+        '<div class="sub">'+ev.namn+' &middot; ca '+r.prisPerPerson+' kr/person</div></div>';
+    }
+
+    var spec = '';
+    if(!r.kravKontakt){
+      spec = '<div class="spec">' +
+        '<div class="row"><span>Mat &middot; '+gaster+' st à '+r.prisPerPerson+' kr</span><span>'+kr(r.mat)+'</span></div>' +
+        '<div class="row"><span>Leverans/personal/tillägg</span><span>'+kr(r.extra)+'</span></div>' +
+        '<div class="row"><span>Moms '+PRISMODELL.moms+' %</span><span>ingår</span></div>' +
+        '<div class="row tot"><span>Ungefärligt pris</span><span>'+kr(r.lag)+' &ndash; '+kr(r.hog)+'</span></div></div>';
+    }
+
+    var extra = '';
+    if(r.osakerhet > 0 && !r.kravKontakt){
+      extra += '<div class="fine">Ni svarade &rdquo;vet ej&rdquo; på '+r.osakerhet+' '+(r.osakerhet===1?'fråga':'frågor')+
+        '. Därför är spannet bredare &mdash; vi räknar hellre lite högt än att överraska er med en högre slutnota.</div>';
+    }
+
+    s3.innerHTML = topp + spec +
+      '<div class="svar-lista">'+svarHtml+'</div>' +
+      '<form class="lead-form" id="lead">' +
+        '<input type="text" placeholder="Namn" required aria-label="Namn" />' +
+        '<input type="tel" placeholder="Telefon" aria-label="Telefon" />' +
+        '<input type="email" class="full" placeholder="E-post" required aria-label="E-post" />' +
+        '<button class="btn btn-primary full" type="submit">' +
+          (r.kravKontakt ? 'Skicka in förfrågan' : 'Skicka förfrågan till oss') + '</button>' +
+      '</form>' +
+      extra +
+      '<div class="quiz-actions"><button type="button" class="btn btn-outline" id="omstart">&#8635; Gör om</button></div>' +
+      '<div class="fine">Demo. I skarpt läge mejlas underlaget till er direkt, med tre knappar &ndash; Acceptera, Neka eller Kontakta manuellt &ndash; och rätt svar går automatiskt till kunden.</div>';
+
+    document.getElementById('lead').addEventListener('submit', function(e){
+      e.preventDefault();
+      this.outerHTML = '<div class="ok-box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' +
+        '<div>Tack! Vi har fått er förfrågan och hör av oss samma dag för att bekräfta priset.</div></div>';
+    });
+    document.getElementById('omstart').addEventListener('click', function(){ visaSteg(1); });
+  }
+})();
+
+/* ============ KALKYLATOR ============ */
+(function(){
+  var ATERVINN = 0.5, MARGINAL = 0.30;
+  var st = { antal:12, varde:6500, tapp:0.10 };
+  var el = function(id){ return document.getElementById(id); };
+  var kr = function(n){ return Math.round(n).toLocaleString('sv-SE') + ' kr'; };
+
+  function rakna(){
+    var jobbMan = st.antal * st.tapp * ATERVINN;
+    var jobbVardeMan = jobbMan * st.varde * MARGINAL;
+    var nettoAr = jobbVardeMan * 12;
+
+    el('ut-ar').textContent = kr(jobbVardeMan * 12);
+    el('ut-manad').textContent = kr(jobbVardeMan) + ' per månad';
+    el('ut-jobb').textContent = (Math.round(jobbMan * 10) / 10).toString().replace('.', ',') + ' st/mån';
+    el('ut-jobbvarde').textContent = kr(jobbVardeMan);
+    el('ut-netto').textContent = kr(nettoAr) + '/år';
+
+    el('v-antal').textContent = st.antal + ' st';
+    el('v-varde').textContent = kr(st.varde);
+    el('v-tapp').textContent = st.tapp === 0.05 ? '1 av 20' : (st.tapp === 0.10 ? '1 av 10' : '1 av 5');
+  }
+
+  el('k-antal').addEventListener('input', function(){ st.antal = +this.value; rakna(); });
+
+  [['k-varde','varde'], ['k-tapp','tapp']].forEach(function(par){
+    var box = el(par[0]);
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('.kf-alt'); if(!b) return;
+      box.querySelectorAll('.kf-alt').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      st[par[1]] = parseFloat(b.getAttribute('data-v'));
+      rakna();
+    });
+  });
+
+  rakna();
+})();
+</script>
+</body>
+</html>
