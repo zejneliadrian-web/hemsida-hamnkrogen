@@ -37,6 +37,10 @@
   .q-alt:focus-visible{ outline:2px solid var(--color-gold); outline-offset:2px }
   .q-alt.on{ border-color:var(--color-gold); background:var(--color-gold); color:#fff; font-weight:600 }
 
+  .q-freetext{ margin-top:.9rem }
+  .q-freetext textarea{ width:100%; min-height:64px; font-family:var(--font-body); font-size:.9rem; padding:.7em .9em; border:1px solid var(--color-cream-2); border-radius:var(--radius); background:var(--color-white); color:var(--color-text); resize:vertical }
+  .q-freetext textarea:focus{ outline:2px solid var(--color-gold); outline-offset:1px; border-color:transparent }
+
   .gaster-val{ font-family:var(--font-heading); color:var(--color-gold-dark); font-size:1.15rem }
   input[type=range]{ width:100%; accent-color:var(--color-gold); margin-top:.6rem }
 
@@ -423,8 +427,8 @@ var EVENT = [
     {t:'Vet ej ännu', extra:0, osaker:1}]},
   { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
     {t:'Nej, inga särskilda behov', extra:0},
-    {t:'Ja, några gäster', extra:0},
-    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Ja, några gäster', extra:0, fritext:1},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1, fritext:1},
     {t:'Vet ej ännu', extra:0, osaker:1}]}
 ]},
 { id:'brollop', namn:'Bröllop', ikon:'💍', kort:'Bröllopsmiddag eller mingel', rekommenderat:315, fragor:[
@@ -445,8 +449,8 @@ var EVENT = [
     {t:'Vet ej ännu, planerar tidigt', extra:0, osaker:1}]},
   { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
     {t:'Nej, inga särskilda behov', extra:0},
-    {t:'Ja, några gäster', extra:0},
-    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Ja, några gäster', extra:0, fritext:1},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1, fritext:1},
     {t:'Vet ej ännu', extra:0, osaker:1}]}
 ]},
 { id:'foretag', namn:'Företag &amp; konferens', ikon:'💼', kort:'Lunch, fika eller kickoff', rekommenderat:175, fragor:[
@@ -467,8 +471,8 @@ var EVENT = [
     {t:'Vet ej ännu', extra:0, osaker:1}]},
   { id:'dietar', text:'Allergier eller specialkost bland deltagarna?', alt:[
     {t:'Nej, inga särskilda behov', extra:0},
-    {t:'Ja, några deltagare', extra:0},
-    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Ja, några deltagare', extra:0, fritext:1},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1, fritext:1},
     {t:'Vet ej ännu', extra:0, osaker:1}]}
 ]},
 { id:'minnesstund', namn:'Minnesstund', ikon:'🕯️', kort:'Kondoleanser och minnesstund', rekommenderat:215, fragor:[
@@ -489,8 +493,8 @@ var EVENT = [
     {t:'Vet ej ännu', extra:0, osaker:1}]},
   { id:'dietar', text:'Allergier eller specialkost bland gästerna?', alt:[
     {t:'Nej, inga särskilda behov', extra:0},
-    {t:'Ja, några gäster', extra:0},
-    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1},
+    {t:'Ja, några gäster', extra:0, fritext:1},
+    {t:'Ja, många eller komplexa behov', extra:0, kontakt:1, fritext:1},
     {t:'Vet ej ännu', extra:0, osaker:1}]}
 ]}
 ];
@@ -525,7 +529,7 @@ function beraknaPris(ev, valda, gaster){
       s2 = document.getElementById('steg2'),
       s3 = document.getElementById('steg3'),
       pills = document.querySelectorAll('.qsteps span');
-  var aktivtEvent = null, valda = {}, gaster = 30;
+  var aktivtEvent = null, valda = {}, gaster = 30, fritext = {};
 
   function kr(n){ return Math.round(n).toLocaleString('sv-SE') + ' kr'; }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
@@ -552,7 +556,7 @@ function beraknaPris(ev, valda, gaster){
   s1.addEventListener('click', function(e){
     var b = e.target.closest('.event-pick'); if(!b) return;
     aktivtEvent = EVENT[+b.getAttribute('data-i')];
-    valda = {}; gaster = 30;
+    valda = {}; gaster = 30; fritext = {};
     ritaFragor();
     visaSteg(2);
   });
@@ -568,12 +572,16 @@ function beraknaPris(ev, valda, gaster){
         '<input type="range" id="gaster-range" min="10" max="200" step="5" value="'+gaster+'" />' +
       '</div>' +
       ev.fragor.map(function(f, fi){
+        var harFritext = f.alt.some(function(a){ return a.fritext; });
         return '<div class="q-block" data-f="'+f.id+'">' +
           '<div class="q-num">Fråga '+(fi+1)+' av '+ev.fragor.length+'</div>' +
           '<div class="q-text">'+esc(f.text)+'</div>' +
           '<div class="q-alts">' + f.alt.map(function(a, ai){
             return '<button type="button" class="q-alt" data-f="'+f.id+'" data-a="'+ai+'">'+esc(a.t)+'</button>';
-          }).join('') + '</div></div>';
+          }).join('') + '</div>' +
+          (harFritext ? '<div class="q-freetext" id="ft-'+f.id+'" hidden>' +
+            '<textarea id="ft-input-'+f.id+'" rows="2" placeholder="Vilken typ av allergi eller specialkost? (frivilligt)">'+esc(fritext[f.id]||'')+'</textarea></div>' : '') +
+          '</div>';
       }).join('') +
       '<div class="quiz-actions">' +
         '<button type="button" class="btn btn-outline" id="tillbaka">&larr; Byt event</button>' +
@@ -585,13 +593,26 @@ function beraknaPris(ev, valda, gaster){
       document.getElementById('gaster-val').textContent = gaster + ' gäster';
     });
 
+    s2.querySelectorAll('.q-freetext textarea').forEach(function(ta){
+      ta.addEventListener('input', function(){
+        var fid = ta.id.replace('ft-input-','');
+        fritext[fid] = ta.value;
+      });
+    });
+
     s2.querySelectorAll('.q-alt').forEach(function(btn){
       btn.addEventListener('click', function(){
         var fid = btn.getAttribute('data-f');
         s2.querySelectorAll('.q-alt[data-f="'+fid+'"]').forEach(function(b){ b.classList.remove('on'); });
         btn.classList.add('on');
         var fraga = ev.fragor.filter(function(f){ return f.id===fid; })[0];
-        valda[fid] = fraga.alt[+btn.getAttribute('data-a')];
+        var vald = fraga.alt[+btn.getAttribute('data-a')];
+        valda[fid] = vald;
+        var box = document.getElementById('ft-'+fid);
+        if(box){
+          box.hidden = !vald.fritext;
+          if(!vald.fritext){ delete fritext[fid]; document.getElementById('ft-input-'+fid).value = ''; }
+        }
         document.getElementById('rakna').disabled = Object.keys(valda).length < ev.fragor.length;
       });
     });
@@ -608,7 +629,9 @@ function beraknaPris(ev, valda, gaster){
     var ev = aktivtEvent;
     var svarHtml = '<div>Antal gäster <span>'+gaster+' st</span></div>' +
       ev.fragor.map(function(f){
-        return '<div>'+esc(f.text)+' <span>'+esc(valda[f.id].t)+'</span></div>';
+        var text = valda[f.id].t;
+        if(fritext[f.id]) text += ' &mdash; &rdquo;'+esc(fritext[f.id])+'&rdquo;';
+        return '<div>'+esc(f.text)+' <span>'+text+'</span></div>';
       }).join('');
 
     var topp;
