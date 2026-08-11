@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konferenser | Hamnkrogen &ndash; Falkenberg</title>
+<meta name="description" content="Boka konferens i Skyddsrummet hos Hamnkrogen i Falkenberg. Möteslokal för upp till 70 personer med personlig konferensvärd." />
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css?family=Cormorant+Garamond:400,500,600italic,600|Jost:400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-name">Hamnkrogen</span>
+      <span class="brand-tag">Falkenberg</span>
+    </a>
+    <nav class="main-nav" id="main-nav">
+      <ul>
+        <li><a href="meny.html">Meny</a></li>
+        <li><a href="hander.html">Händer @ Hamnkrogen</a></li>
+        <li><a href="catering.html">Catering</a></li>
+        <li><a href="drive-thru.html">Drive Thru</a></li>
+        <li><a href="konferenser.html" class="is-active">Konferenser</a></li>
+        <li><a href="om-oss.html">Om oss</a></li>
+        <li><a href="https://www.hamngatan27.se" target="_blank" rel="noopener">Hotellet</a></li>
+      </ul>
+    </nav>
+    <div class="header-cta">
+      <a href="tel:034610303" class="btn btn-outline on-dark">0346-103 03</a>
+      <a href="https://book.easytable.com/book/?id=16a20&amp;lang=auto" target="_blank" rel="noopener" class="btn btn-primary">Boka bord</a>
+      <button class="nav-toggle" aria-label="Öppna meny" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero page-hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Konferenser</span>
+    <h1>Möten i Skyddsrummet</h1>
+    <p class="lead">Vår möteslokal Skyddsrummet rymmer upp till 70 personer &mdash; med personlig konferensvärd och fri WiFi i alla paket.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Paket</span>
+      <h2>Välj det som passar ert möte</h2>
+      <p>Alla paket inkluderar personlig konferensvärd och fri WiFi. Vid färre än 20 personer tillkommer en lokalhyra.</p>
+    </div>
+    <div class="package-grid">
+      <div class="package-card">
+        <h3>Fika-möte</h3>
+        <div class="price">225 kr <span>/person</span></div>
+        <ul>
+          <li>Förmiddag eller eftermiddag</li>
+          <li>Dryck &amp; tilltugg</li>
+          <li>Mötesrum, utrustning &amp; WiFi</li>
+          <li>Personlig konferensvärd</li>
+        </ul>
+      </div>
+      <div class="package-card">
+        <h3>Lunchmöte</h3>
+        <div class="price">315 kr <span>/person</span></div>
+        <ul>
+          <li>Minst 20 personer</li>
+          <li>2 000 kr lokalhyra vid färre</li>
+          <li>Lunch ingår</li>
+          <li>Personlig konferensvärd</li>
+        </ul>
+      </div>
+      <div class="package-card">
+        <h3>Halvdagsmöte</h3>
+        <div class="price">415 kr <span>/person</span></div>
+        <ul>
+          <li>Minst 20 personer</li>
+          <li>2 000 kr lokalhyra vid färre</li>
+          <li>Fika &amp; lunch ingår</li>
+          <li>Personlig konferensvärd</li>
+        </ul>
+      </div>
+      <div class="package-card">
+        <h3>Heldagsmöte</h3>
+        <div class="price">495 kr <span>/person</span></div>
+        <ul>
+          <li>Minst 20 personer</li>
+          <li>3 500 kr lokalhyra vid färre</li>
+          <li>Fika, lunch &amp; eftermiddagsfika</li>
+          <li>Personlig konferensvärd</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow on-dark">Boka konferens</span>
+      <h2>Berätta om ert möte</h2>
+      <p>Fyll i formuläret så återkommer vi med en offert &mdash; eller ring oss direkt på 0346&ndash;103 03.</p>
+    </div>
+    <form class="contact-form" style="max-width:760px;margin:0 auto" action="#" method="post">
+      <div class="form-grid">
+        <div>
+          <label for="conf-name">Namn</label>
+          <input id="conf-name" name="name" type="text" required />
+        </div>
+        <div>
+          <label for="conf-email">E-post</label>
+          <input id="conf-email" name="email" type="email" required />
+        </div>
+        <div>
+          <label for="conf-guests">Antal personer</label>
+          <input id="conf-guests" name="guests" type="number" min="1" />
+        </div>
+        <div>
+          <label for="conf-package">Paket</label>
+          <select id="conf-package" name="package">
+            <option>Fika-möte &ndash; 225 kr</option>
+            <option>Lunchmöte &ndash; 315 kr</option>
+            <option>Halvdagsmöte &ndash; 415 kr</option>
+            <option>Heldagsmöte &ndash; 495 kr</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="conf-message">Meddelande</label>
+          <textarea id="conf-message" name="message" placeholder="Berätta gärna om datum och önskemål"></textarea>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:1.6rem">
+        <button type="submit" class="btn btn-primary">Skicka förfrågan</button>
+      </div>
+      <p class="form-status" style="margin-top:1rem;color:var(--color-gold-light)"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-name">Hamnkrogen &mdash; Falkenberg</span>
+        <p>mat &ndash; bar &ndash; möten<br>Mer än bara en lunchrestaurang, mitt i hamnen vid Ätran.</p>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/hamnkrogenfalkenberg/" target="_blank" rel="noopener" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M13 22v-9h3l1-4h-4V7c0-1 .5-2 2-2h2V1h-3c-3 0-5 2-5 5v3H6v4h3v9Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/hamnkrogen_falkenberg/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="tel:034610303">0346 &ndash; 103 03</a></li>
+          <li><a href="mailto:info@hamnkrogenfalkenberg.se">info@hamnkrogenfalkenberg.se</a></li>
+          <li>Hamngatan 39<br>311 32 Falkenberg</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Öppettider</h4>
+        <ul>
+          <li>Lunch mån&ndash;fre: 11.00&ndash;14.00</li>
+          <li>Helg à la carte: 12.00&ndash;15.00</li>
+          <li>Bar &amp; kvällsmeny: se aktuell meny</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Snabblänkar</h4>
+        <ul>
+          <li><a href="meny.html">Meny</a></li>
+          <li><a href="hander.html">Händer @ Hamnkrogen</a></li>
+          <li><a href="catering.html">Catering</a></li>
+          <li><a href="drive-thru.html">Drive Thru</a></li>
+          <li><a href="konferenser.html">Konferenser</a></li>
+          <li><a href="om-oss.html">Om oss</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Hamnkrogen &ndash; Falkenberg. Alla rättigheter förbehållna.</span>
+      <span>Denna webbplats använder cookies för att förbättra din upplevelse.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
